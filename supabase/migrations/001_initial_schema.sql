@@ -48,7 +48,8 @@ create table documents (
   lp_id uuid references lps(id) on delete cascade not null,
   type text not null check (type in ('subscription','sideletter','wire')),
   storage_path text not null,
-  generated_at timestamptz default now()
+  generated_at timestamptz default now(),
+  unique (spv_id, lp_id, type)
 );
 
 -- ── ROW LEVEL SECURITY ────────────────────────────────────────────────────────

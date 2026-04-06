@@ -2,6 +2,14 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Public routes: pass through immediately, no Supabase client needed
+  if (pathname.startsWith('/login') || pathname.startsWith('/auth')) {
+    return NextResponse.next({ request })
+  }
+
+  // All other routes require a valid session
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -25,17 +33,9 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // Refresh session — important to call getUser() not getSession()
+  // Use getUser() (not getSession()) — validates JWT server-side
   const { data: { user } } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-
-  // Allow auth routes through without check
-  if (pathname.startsWith('/login') || pathname.startsWith('/auth')) {
-    return supabaseResponse
-  }
-
-  // Redirect unauthenticated users to /login
   if (!user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'

@@ -3,6 +3,14 @@ import { createClient } from '@/lib/supabase/server'
 import { Resend } from 'resend'
 import { genWire } from '@/lib/documents'
 
+function esc(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -49,14 +57,14 @@ export async function POST(request: NextRequest) {
       <span class="logo-text">MicroSV</span>
     </div>
   </div>
-  <h1>You have been invited to join ${spv.name}</h1>
-  <p class="subtitle">${spv.company} · ${spv.round} · ${spv.state}</p>
+  <h1>You have been invited to join ${esc(spv.name)}</h1>
+  <p class="subtitle">${esc(spv.company)} · ${esc(spv.round)} · ${esc(spv.state)}</p>
   <div class="card">
     <p class="amount">$${lp.amount.toLocaleString()}</p>
     <p class="label">Your commitment amount</p>
   </div>
   <p class="note">
-    <strong style="color:#e4e4e7">${spv.lead_name}</strong> from ${spv.lead_entity} has invited you to participate
+    <strong style="color:#e4e4e7">${esc(spv.lead_name)}</strong> from ${esc(spv.lead_entity)} has invited you to participate
     in this SPV. To complete your participation:
   </p>
   <ol class="note" style="padding-left:20px">
@@ -65,13 +73,13 @@ export async function POST(request: NextRequest) {
     <li>Reply to this email with your wire confirmation number</li>
   </ol>
   <h2 style="color:#e4e4e7;font-size:15px;margin:24px 0 8px">Wire Instructions</h2>
-  <div class="wire-box">${wireText}</div>
+  <div class="wire-box">${esc(wireText)}</div>
   <p class="note">
-    Questions? Reply to this email or contact ${spv.lead_name} directly.
+    Questions? Reply to this email or contact ${esc(spv.lead_name)} directly.
   </p>
   <div class="footer">
-    <p>This email was sent by MicroSV on behalf of ${spv.lead_entity}. This is a confidential communication intended solely for ${lp.name}.</p>
-    <p><a href="${appUrl}" style="color:#10b981">MicroSV</a> · Sub-$250K SPV management</p>
+    <p>This email was sent by MicroSV on behalf of ${esc(spv.lead_entity)}. This is a confidential communication intended solely for ${esc(lp.name)}.</p>
+    <p><a href="${esc(appUrl)}" style="color:#10b981">MicroSV</a> · Sub-$250K SPV management</p>
   </div>
 </div>
 </body>

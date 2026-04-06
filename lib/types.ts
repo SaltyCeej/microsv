@@ -28,6 +28,7 @@ export interface SPV {
   created_at: string
   lps?: LP[]
   lp_count?: number
+  wired_total?: number
 }
 
 export interface LP {

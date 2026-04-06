@@ -166,7 +166,7 @@ export function Dashboard() {
         ) : (
           filtered.map((spv) => {
             const pct = Math.round((spv.committed / spv.target) * 100)
-            const wired = (spv.lps ?? []).filter((l: { wired: boolean }) => l.wired).reduce((a: number, b: { amount: number }) => a + b.amount, 0)
+            const wired = spv.wired_total ?? 0
             return (
               <button
                 key={spv.id}

@@ -9,19 +9,20 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from('spvs')
-    .select('*, lps(id, amount, status)')
+    .select('*, lps(id, amount, status, wired)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
   if (error) return Response.json({ error: error.message }, { status: 500 })
 
-  // Attach lp_count and recalculate committed from signed LPs
+  // Compute derived fields from LP data, then strip lps from the response
   const spvs = (data ?? []).map((spv) => {
-    const lps = (spv.lps ?? []) as { id: string; amount: number; status: string }[]
+    const lps = (spv.lps ?? []) as { id: string; amount: number; status: string; wired: boolean }[]
     return {
       ...spv,
       lp_count: lps.length,
       committed: lps.filter((l) => l.status === 'signed').reduce((sum, l) => sum + l.amount, 0),
+      wired_total: lps.filter((l) => l.wired).reduce((sum, l) => sum + l.amount, 0),
       lps: undefined,
     }
   })
