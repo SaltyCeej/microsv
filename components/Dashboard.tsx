@@ -6,46 +6,7 @@ import type { SPV } from '@/lib/types'
 import { getSPVs, createSPV } from '@/lib/api'
 import { CreateModal } from './modals/CreateModal'
 import { SPVDetail } from './SPVDetail'
-
-// ── UI Primitives ─────────────────────────────────────────────────────────────
-function Ring({ pct, size = 52, stroke = 4 }: { pct: number; size?: number; stroke?: number }) {
-  const r = (size - stroke) / 2
-  const circ = 2 * Math.PI * r
-  const offset = circ - (pct / 100) * circ
-  return (
-    <svg width={size} height={size} className="-rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#27272a" strokeWidth={stroke}/>
-      <circle
-        cx={size / 2} cy={size / 2} r={r} fill="none"
-        stroke={pct >= 100 ? '#a78bfa' : '#22d3a0'}
-        strokeWidth={stroke} strokeDasharray={circ} strokeDashoffset={offset}
-        strokeLinecap="round" style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-      />
-    </svg>
-  )
-}
-
-function Bar({ value, max, color = '#22d3a0' }: { value: number; max: number; color?: string }) {
-  const pct = Math.min(100, (value / (max || 1)) * 100)
-  return (
-    <div className="w-full bg-zinc-800 rounded-full h-1 overflow-hidden">
-      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color, transition: 'width 0.5s ease' }}/>
-    </div>
-  )
-}
-
-function Badge({ status }: { status: string }) {
-  const s: Record<string, string> = {
-    open: 'bg-emerald-950 text-emerald-400 border-emerald-900',
-    closed: 'bg-zinc-800 text-zinc-400 border-zinc-700',
-    draft: 'bg-amber-950 text-amber-400 border-amber-900',
-  }
-  return (
-    <span className={`text-xs px-2 py-0.5 rounded-md border font-medium ${s[status] ?? s.draft}`}>
-      {{ open: 'Open', closed: 'Closed', draft: 'Draft' }[status] ?? 'Draft'}
-    </span>
-  )
-}
+import { Ring, Bar, Badge } from './ui'
 
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toLocaleString()}`
@@ -165,7 +126,7 @@ export function Dashboard() {
           </div>
         ) : (
           filtered.map((spv) => {
-            const pct = Math.round((spv.committed / spv.target) * 100)
+            const pct = spv.target > 0 ? Math.round((spv.committed / spv.target) * 100) : 0
             const wired = spv.wired_total ?? 0
             return (
               <button

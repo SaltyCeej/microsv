@@ -42,7 +42,11 @@ export function CreateModal({ onClose, onCreate, loading }: Props) {
     target: '', price_per_share: '', close_date: '', lead_name: 'CJ Keller', lead_entity: 'MicroSV GP LLC',
   })
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }))
-  const valid = f.name && f.company && f.target && f.close_date && f.price_per_share
+  const parsedTarget = Math.round(parseFloat(f.target))
+  const parsedPPS = parseFloat(f.price_per_share)
+  const valid =
+    f.name && f.company && f.close_date && f.lead_name && f.lead_entity &&
+    parsedTarget > 0 && parsedPPS > 0
 
   function submit() {
     if (!valid) return
@@ -52,8 +56,8 @@ export function CreateModal({ onClose, onCreate, loading }: Props) {
       state: f.state,
       round: f.round,
       series_label: f.series_label,
-      target: parseInt(f.target),
-      price_per_share: parseFloat(f.price_per_share),
+      target: parsedTarget,
+      price_per_share: parsedPPS,
       close_date: f.close_date,
       lead_name: f.lead_name,
       lead_entity: f.lead_entity,

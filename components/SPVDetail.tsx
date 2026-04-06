@@ -1,35 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { SPV, LP, DocType } from '@/lib/types'
 import { getLPs, createLP, deleteLP, toggleSigned, toggleWired, generateDoc, inviteLP } from '@/lib/api'
 import { AddLPModal } from './modals/AddLPModal'
 import { DocModal } from './modals/DocModal'
-
-// ── UI Primitives ─────────────────────────────────────────────────────────────
-function Bar({ value, max, color = '#22d3a0' }: { value: number; max: number; color?: string }) {
-  const pct = Math.min(100, (value / (max || 1)) * 100)
-  return (
-    <div className="w-full bg-zinc-800 rounded-full h-1 overflow-hidden">
-      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color, transition: 'width 0.5s ease' }}/>
-    </div>
-  )
-}
-
-function Badge({ status }: { status: string }) {
-  const s: Record<string, string> = {
-    open: 'bg-emerald-950 text-emerald-400 border-emerald-900',
-    closed: 'bg-zinc-800 text-zinc-400 border-zinc-700',
-    draft: 'bg-amber-950 text-amber-400 border-amber-900',
-  }
-  const labels: Record<string, string> = { open: 'Open', closed: 'Closed', draft: 'Draft' }
-  return (
-    <span className={`text-xs px-2 py-0.5 rounded-md border font-medium ${s[status] ?? s.draft}`}>
-      {labels[status] ?? 'Draft'}
-    </span>
-  )
-}
+import { Bar, Badge } from './ui'
 
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toLocaleString()}`
@@ -38,9 +15,16 @@ const fmtFull = (n: number) => `$${n.toLocaleString()}`
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function useToast() {
   const [message, setMessage] = useState<string | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => { if (timerRef.current) clearTimeout(timerRef.current) }
+  }, [])
+
   function toast(msg: string) {
+    if (timerRef.current) clearTimeout(timerRef.current)
     setMessage(msg)
-    setTimeout(() => setMessage(null), 3000)
+    timerRef.current = setTimeout(() => setMessage(null), 3000)
   }
   return { message, toast }
 }
@@ -69,7 +53,7 @@ export function SPVDetail({ spv, onBack }: Props) {
   const wired = lps.filter((l) => l.wired).reduce((a, b) => a + b.amount, 0)
   const signed = lps.filter((l) => l.status === 'signed')
   const pending = lps.filter((l) => l.status === 'pending')
-  const pct = Math.round((committed / spv.target) * 100)
+  const pct = spv.target > 0 ? Math.round((committed / spv.target) * 100) : 0
 
   const invalidateLPs = () => {
     queryClient.invalidateQueries({ queryKey: ['lps', spv.id] })
@@ -140,7 +124,7 @@ export function SPVDetail({ spv, onBack }: Props) {
     setGeneratingDoc(key)
     try {
       const { url } = await generateDoc({ spv_id: spv.id, lp_id: lp.id, doc_type: type })
-      window.open(url, '_blank')
+      window.open(url, '_blank', 'noopener,noreferrer')
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Document generation failed')
     } finally {
@@ -424,7 +408,7 @@ export function SPVDetail({ spv, onBack }: Props) {
                   </div>
                   <div className="text-right">
                     <div className="text-white font-bold">{fmtFull(committed)}</div>
-                    <div className="text-zinc-500 text-xs">{Math.floor(committed / spv.price_per_share).toLocaleString()} shares</div>
+                    <div className="text-zinc-500 text-xs">{spv.price_per_share > 0 ? Math.floor(committed / spv.price_per_share).toLocaleString() : '—'} shares</div>
                   </div>
                 </div>
               </div>
@@ -440,7 +424,7 @@ export function SPVDetail({ spv, onBack }: Props) {
                 <>
                   <div className="divide-y divide-zinc-800/60">
                     {signed.map((lp) => {
-                      const shares = Math.floor(lp.amount / spv.price_per_share)
+                      const shares = spv.price_per_share > 0 ? Math.floor(lp.amount / spv.price_per_share) : 0
                       const pctLP = committed > 0 ? ((lp.amount / committed) * 100).toFixed(1) : '0'
                       return (
                         <div key={lp.id} className="px-4 py-3">
@@ -470,7 +454,7 @@ export function SPVDetail({ spv, onBack }: Props) {
                   <div className="px-4 py-3 bg-zinc-800/30 border-t border-zinc-800 flex justify-between">
                     <span className="text-zinc-400 text-xs font-medium">Total — {signed.length} LPs</span>
                     <span className="text-white text-xs font-bold">
-                      {fmtFull(committed)} · {Math.floor(committed / spv.price_per_share).toLocaleString()} sh
+                      {fmtFull(committed)} · {spv.price_per_share > 0 ? Math.floor(committed / spv.price_per_share).toLocaleString() : '—'} sh
                     </span>
                   </div>
                 </>

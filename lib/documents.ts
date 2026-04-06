@@ -2,7 +2,7 @@ import type { SPV, LP } from './types'
 
 export function genSubscription(spv: SPV, lp: LP): string {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-  const shares = Math.floor(lp.amount / spv.price_per_share)
+  const shares = spv.price_per_share > 0 ? Math.floor(lp.amount / spv.price_per_share) : 0
   return `SUBSCRIPTION AGREEMENT
 
 This Subscription Agreement (this "Agreement") is entered into as of ${today}, by and between ${spv.company}, a ${spv.state} corporation (the "Company"), and the undersigned investor ("Purchaser").
@@ -188,7 +188,7 @@ INSTRUCTIONS
 
 Please wire funds no later than two (2) business days prior to the scheduled closing date.
 
-After sending the wire, notify ${spv.lead_name} at [lead@microsv.com] with:
+After sending the wire, notify ${spv.lead_name} at [your contact email] with:
   1. Wire confirmation number
   2. Amount sent
   3. Date of wire

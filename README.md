@@ -107,6 +107,7 @@ Copy `.env.example` to `.env.local` and fill in all values:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API | Public, safe for browser |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API | **Server-only — never expose to browser** |
 | `RESEND_API_KEY` | [resend.com](https://resend.com) → API Keys | Server-only |
+| `RESEND_FROM_EMAIL` | Your verified Resend sending address | e.g. `hi@yourdomain.com` — falls back to Resend test domain if unset |
 | `NEXT_PUBLIC_APP_URL` | Your deployment URL | e.g. `https://microsv.vercel.app` |
 
 ---

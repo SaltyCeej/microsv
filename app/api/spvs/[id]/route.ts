@@ -32,8 +32,16 @@ export async function PATCH(
 
   const body = (await request.json()) as Record<string, unknown>
 
-  // Strip fields that must not be set directly
-  const { user_id: _uid, id: _id, created_at: _ca, ...updates } = body
+  // Whitelist: only client-editable fields; committed is server-calculated, user_id/id are immutable
+  const ALLOWED = ['name', 'company', 'state', 'round', 'series_label', 'target', 'price_per_share', 'status', 'close_date', 'lead_name', 'lead_entity'] as const
+  const updates: Record<string, unknown> = {}
+  for (const key of ALLOWED) {
+    if (key in body) updates[key] = body[key]
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return Response.json({ error: 'No valid fields to update' }, { status: 400 })
+  }
 
   const { data, error } = await supabase
     .from('spvs')

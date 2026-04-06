@@ -84,6 +84,9 @@ create policy "documents_select_own" on documents for select
   using (exists (select 1 from spvs where spvs.id = documents.spv_id and spvs.user_id = auth.uid()));
 create policy "documents_insert_own" on documents for insert
   with check (exists (select 1 from spvs where spvs.id = documents.spv_id and spvs.user_id = auth.uid()));
+-- UPDATE is required for upsert (INSERT...ON CONFLICT DO UPDATE) to work with RLS
+create policy "documents_update_own" on documents for update
+  using (exists (select 1 from spvs where spvs.id = documents.spv_id and spvs.user_id = auth.uid()));
 create policy "documents_delete_own" on documents for delete
   using (exists (select 1 from spvs where spvs.id = documents.spv_id and spvs.user_id = auth.uid()));
 

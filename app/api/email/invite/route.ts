@@ -85,9 +85,10 @@ export async function POST(request: NextRequest) {
 </body>
 </html>`
 
+  const fromEmail = process.env.RESEND_FROM_EMAIL ?? 'onboarding@resend.dev'
   const resend = new Resend(process.env.RESEND_API_KEY)
   const { error: emailError } = await resend.emails.send({
-    from: 'MicroSV <onboarding@resend.dev>',
+    from: `MicroSV <${fromEmail}>`,
     to: lp.email,
     subject: `You have been invited to join ${spv.name}`,
     html: htmlBody,

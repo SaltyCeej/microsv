@@ -12,11 +12,12 @@ interface Props {
 export function AddLPModal({ onClose, onAdd, loading }: Props) {
   const [f, setF] = useState({ name: '', email: '', amount: '' })
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }))
-  const valid = f.name && f.email && f.amount
+  const parsedAmount = Math.round(parseFloat(f.amount))
+  const valid = f.name && f.email && parsedAmount > 0
 
   function submit() {
     if (!valid) return
-    onAdd({ name: f.name, email: f.email, amount: parseInt(f.amount) })
+    onAdd({ name: f.name, email: f.email, amount: parsedAmount })
   }
 
   return (
