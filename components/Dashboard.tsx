@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { SPV } from '@/lib/types'
-import { getSPVs, createSPV } from '@/lib/api'
+import { getSPVs, createSPV, deleteSPV, updateSPV } from '@/lib/api'
 import { CreateModal } from './modals/CreateModal'
 import { SPVDetail } from './SPVDetail'
 import { Ring, Bar, Badge } from './ui'
+
+const NEXT_STATUS: Record<string, string> = { draft: 'open', open: 'closed' }
 
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toLocaleString()}`
@@ -19,8 +21,9 @@ export function Dashboard() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [filter, setFilter] = useState<'all' | 'open' | 'closed' | 'draft'>('all')
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  const { data: spvs = [], isLoading } = useQuery({
+  const { data: spvs = [], isLoading, isError } = useQuery({
     queryKey: ['spvs'],
     queryFn: getSPVs,
   })
@@ -31,6 +34,22 @@ export function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ['spvs'] })
       setShowCreate(false)
       setSelectedId(newSPV.id)
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteSPV,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['spvs'] })
+      setConfirmDeleteId(null)
+    },
+  })
+
+  const advanceStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      updateSPV(id, { status } as Partial<SPV>),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['spvs'] })
     },
   })
 
@@ -119,6 +138,8 @@ export function Dashboard() {
         {/* List */}
         {isLoading ? (
           <div className="text-center py-16 text-zinc-600 text-sm">Loading…</div>
+        ) : isError ? (
+          <div className="text-center py-16 text-red-400 text-sm">Failed to load SPVs. Please refresh.</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 text-zinc-600">
             <div className="text-3xl mb-3">◻</div>
@@ -128,11 +149,12 @@ export function Dashboard() {
           filtered.map((spv) => {
             const pct = spv.target > 0 ? Math.round((spv.committed / spv.target) * 100) : 0
             const wired = spv.wired_total ?? 0
+            const nextStatus = NEXT_STATUS[spv.status]
             return (
-              <button
+              <div
                 key={spv.id}
-                onClick={() => setSelectedId(spv.id)}
-                className="w-full text-left bg-zinc-900 border border-zinc-800 rounded-2xl p-4 hover:border-zinc-600 hover:bg-zinc-800/50 transition-all duration-200 active:scale-[0.99]"
+                onClick={() => { setConfirmDeleteId(null); setSelectedId(spv.id) }}
+                className="w-full text-left bg-zinc-900 border border-zinc-800 rounded-2xl p-4 hover:border-zinc-600 hover:bg-zinc-800/50 transition-all duration-200 cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
@@ -172,7 +194,50 @@ export function Dashboard() {
                     </div>
                   </div>
                 </div>
-              </button>
+                {/* Card action bar */}
+                <div
+                  className="flex items-center justify-between mt-3 pt-2.5 border-t border-zinc-800/60"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {nextStatus ? (
+                    <button
+                      onClick={() => advanceStatusMutation.mutate({ id: spv.id, status: nextStatus })}
+                      disabled={advanceStatusMutation.isPending && advanceStatusMutation.variables?.id === spv.id}
+                      className="text-xs text-zinc-500 hover:text-emerald-400 transition-colors disabled:opacity-30 capitalize"
+                    >
+                      {advanceStatusMutation.isPending && advanceStatusMutation.variables?.id === spv.id
+                        ? '…' : `Mark ${nextStatus}`}
+                    </button>
+                  ) : (
+                    <span/>
+                  )}
+                  {confirmDeleteId === spv.id ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-red-400">Delete?</span>
+                      <button
+                        onClick={() => deleteMutation.mutate(spv.id)}
+                        disabled={deleteMutation.isPending}
+                        className="text-xs text-red-400 font-semibold hover:text-red-300 disabled:opacity-30"
+                      >
+                        {deleteMutation.isPending ? '…' : 'Confirm'}
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="text-xs text-zinc-500 hover:text-zinc-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDeleteId(spv.id)}
+                      className="text-xs text-zinc-700 hover:text-red-400 transition-colors"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
             )
           })
         )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { CreateSPVInput } from '@/lib/types'
 
 const ROUNDS = ['Pre-Seed', 'Seed', 'Series A', 'Series B', 'Bridge', 'SAFE', 'Convertible Note']
@@ -43,6 +43,12 @@ export function CreateModal({ onClose, onCreate, loading }: Props) {
   })
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }))
   const parsedTarget = Math.round(parseFloat(f.target))
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
   const parsedPPS = parseFloat(f.price_per_share)
   const valid =
     f.name && f.company && f.close_date && f.lead_name && f.lead_entity &&
@@ -101,7 +107,7 @@ export function CreateModal({ onClose, onCreate, loading }: Props) {
           </div>
           <Input label="Target Close Date" name="close_date" value={f.close_date} onChange={set} type="date"/>
         </div>
-        {parseInt(f.target) > 250000 && (
+        {parsedTarget > 250000 && (
           <div className="mt-3 text-amber-400 text-xs bg-amber-950/50 border border-amber-900 rounded-lg px-3 py-2">
             MicroSV is built for sub-$250K SPVs. For larger vehicles, consider AngelList.
           </div>

@@ -12,21 +12,13 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error && data.user) {
-      // Auto-create users row on first login
-      const { data: existing } = await supabase
-        .from('users')
-        .select('id')
-        .eq('id', data.user.id)
-        .single()
-
-      if (!existing) {
-        await supabase.from('users').insert({
-          id: data.user.id,
-          email: data.user.email ?? '',
-          name: data.user.email?.split('@')[0] ?? 'User',
-          entity_name: 'MicroSV GP LLC',
-        })
-      }
+      // Upsert users row — safe against race conditions on concurrent first logins
+      await supabase.from('users').upsert({
+        id: data.user.id,
+        email: data.user.email ?? '',
+        name: data.user.email?.split('@')[0] ?? 'User',
+        entity_name: 'MicroSV GP LLC',
+      }, { onConflict: 'id', ignoreDuplicates: true })
 
       redirect(`${origin}${next}`)
     }

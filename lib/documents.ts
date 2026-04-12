@@ -1,4 +1,4 @@
-import type { SPV, LP } from './types'
+import type { SPV, LP, DocType } from './types'
 
 export function genSubscription(spv: SPV, lp: LP): string {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -198,7 +198,7 @@ This memo is for informational purposes only and does not constitute a subscript
 NOTE: This is a confidential communication. Do not forward without authorization.`
 }
 
-export function generateDocument(type: string, spv: SPV, lp: LP): string {
+export function generateDocument(type: DocType, spv: SPV, lp: LP): string {
   if (type === 'subscription') return genSubscription(spv, lp)
   if (type === 'sideletter') return genSideLetter(spv, lp)
   if (type === 'wire') return genWire(spv, lp)

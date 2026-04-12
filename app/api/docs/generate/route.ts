@@ -38,12 +38,17 @@ export async function POST(request: NextRequest) {
   }
 
   // Upsert document record
-  await supabase.from('documents').upsert({
+  const { error: upsertError } = await supabase.from('documents').upsert({
     spv_id: body.spv_id,
     lp_id: body.lp_id,
     type: body.doc_type,
     storage_path: storagePath,
   }, { onConflict: 'spv_id,lp_id,type' })
+
+  if (upsertError) {
+    // Non-fatal: storage upload succeeded; log for debugging
+    console.error('[docs/generate] document record upsert failed:', upsertError.message)
+  }
 
   // Generate signed URL (60 minutes)
   const { data: urlData, error: urlError } = await serviceClient.storage

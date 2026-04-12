@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import type { DocType, SPV, LP } from '@/lib/types'
 import { genSubscription, genSideLetter, genWire } from '@/lib/documents'
 
@@ -19,6 +19,16 @@ const TITLES: Record<DocType, string> = {
 
 export function DocModal({ spv, lp, type, onClose }: Props) {
   const [copied, setCopied] = useState(false)
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
+    }
+  }, [onClose])
 
   const content =
     type === 'subscription' ? genSubscription(spv, lp)
@@ -26,10 +36,13 @@ export function DocModal({ spv, lp, type, onClose }: Props) {
     : genWire(spv, lp)
 
   function copy() {
-    navigator.clipboard.writeText(content).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    })
+    navigator.clipboard.writeText(content)
+      .then(() => {
+        if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
+        setCopied(true)
+        copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => { /* clipboard access denied */ })
   }
 
   return (

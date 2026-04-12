@@ -37,6 +37,10 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
+    // Return JSON for API routes so TanStack Query gets a proper error object
+    if (pathname.startsWith('/api/')) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 })
+    }
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)

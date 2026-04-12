@@ -44,7 +44,7 @@ export function SPVDetail({ spv, onBack }: Props) {
   const [sentInvites, setSentInvites] = useState<Set<string>>(new Set())
   const { message: toastMsg, toast } = useToast()
 
-  const { data: lps = [], isLoading: lpsLoading } = useQuery({
+  const { data: lps = [], isLoading: lpsLoading, isError: lpsError } = useQuery({
     queryKey: ['lps', spv.id],
     queryFn: () => getLPs(spv.id),
   })
@@ -234,6 +234,8 @@ export function SPVDetail({ spv, onBack }: Props) {
             </div>
             {lpsLoading ? (
               <div className="text-center py-16 text-zinc-600 text-sm">Loading…</div>
+            ) : lpsError ? (
+              <div className="text-center py-16 text-red-400 text-sm">Failed to load LPs. Please refresh.</div>
             ) : lps.length === 0 ? (
               <div className="text-center py-16 text-zinc-600 text-sm">No LPs yet.</div>
             ) : (
@@ -251,8 +253,8 @@ export function SPVDetail({ spv, onBack }: Props) {
                       <div className="text-white font-bold text-sm">{fmtFull(lp.amount)}</div>
                       <button
                         onClick={() => deleteLPMutation.mutate(lp.id)}
-                        disabled={deleteLPMutation.isPending}
-                        className="text-zinc-700 hover:text-red-400 transition-colors"
+                        disabled={deleteLPMutation.isPending && deleteLPMutation.variables === lp.id}
+                        className="text-zinc-700 hover:text-red-400 transition-colors disabled:opacity-30"
                       >
                         <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
                           <path d="M1 1l9 9M10 1L1 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>

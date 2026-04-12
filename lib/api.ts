@@ -11,9 +11,14 @@ async function request<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
+  const method = (options?.method ?? 'GET').toUpperCase()
+  const hasBody = method !== 'GET' && method !== 'DELETE' && method !== 'HEAD'
   const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
     ...options,
+    headers: {
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...options?.headers,
+    },
   })
   if (!res.ok) {
     const body = (await res.json().catch(() => ({ error: res.statusText }))) as ApiError

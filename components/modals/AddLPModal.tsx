@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { CreateLPInput } from '@/lib/types'
 
 interface Props {
@@ -12,6 +12,12 @@ interface Props {
 export function AddLPModal({ onClose, onAdd, loading }: Props) {
   const [f, setF] = useState({ name: '', email: '', amount: '' })
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }))
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
   const parsedAmount = Math.round(parseFloat(f.amount))
   const valid = f.name && f.email && parsedAmount > 0
 
