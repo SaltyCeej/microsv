@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SPV } from '@/lib/types'
+import type { SPV, SPVStatus } from '@/lib/types'
 import { getSPVs, createSPV, deleteSPV, updateSPV } from '@/lib/api'
 import { CreateModal } from './modals/CreateModal'
 import { SPVDetail } from './SPVDetail'
 import { Ring, Bar, Badge } from './ui'
 
-const NEXT_STATUS: Record<string, string> = { draft: 'open', open: 'closed' }
+const NEXT_STATUS: Partial<Record<SPVStatus, SPVStatus>> = { draft: 'open', open: 'closed' }
 
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toLocaleString()}`
@@ -46,8 +46,8 @@ export function Dashboard() {
   })
 
   const advanceStatusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      updateSPV(id, { status } as Partial<SPV>),
+    mutationFn: ({ id, status }: { id: string; status: SPVStatus }) =>
+      updateSPV(id, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['spvs'] })
     },

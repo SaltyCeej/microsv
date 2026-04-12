@@ -44,6 +44,9 @@ export async function POST(
   if (!body.name || !body.email || body.amount === undefined) {
     return Response.json({ error: 'name, email, and amount are required' }, { status: 400 })
   }
+  if (Number(body.amount) <= 0) {
+    return Response.json({ error: 'amount must be a positive number' }, { status: 400 })
+  }
 
   const { data: lp, error } = await supabase
     .from('lps')

@@ -164,13 +164,16 @@ Date: _____________________________`
 }
 
 export function genWire(spv: SPV, lp: LP): string {
+  // Parse YYYY-MM-DD without timezone conversion to avoid off-by-one day in non-UTC zones
+  const [y, m, d] = spv.close_date.split('-').map(Number)
+  const closeDate = new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   return `WIRE INSTRUCTIONS — ${spv.name.toUpperCase()}
 
 Investor:          ${lp.name}
 Email:             ${lp.email}
 Commitment:        $${lp.amount.toLocaleString()}
 SPV:               ${spv.lead_entity}
-Close Date:        ${new Date(spv.close_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+Close Date:        ${closeDate}
 
 ──────────────────────────────────────────────────
 WIRE TRANSFER DETAILS
