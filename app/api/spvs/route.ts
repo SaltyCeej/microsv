@@ -46,6 +46,12 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: `Missing required field: ${field}` }, { status: 400 })
     }
   }
+  if (Number(body.target) <= 0) {
+    return Response.json({ error: 'target must be a positive number' }, { status: 400 })
+  }
+  if (Number(body.price_per_share) <= 0) {
+    return Response.json({ error: 'price_per_share must be a positive number' }, { status: 400 })
+  }
 
   const { data, error } = await supabase
     .from('spvs')

@@ -13,7 +13,10 @@ const NEXT_STATUS: Partial<Record<SPVStatus, SPVStatus>> = { draft: 'open', open
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toLocaleString()}`
 const fmtFull = (n: number) => `$${n.toLocaleString()}`
-const daysUntil = (d: string) => Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000))
+const daysUntil = (d: string) => {
+  const [y, m, day] = d.split('-').map(Number)
+  return Math.max(0, Math.ceil((new Date(y, m - 1, day).getTime() - Date.now()) / 86400000))
+}
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export function Dashboard() {

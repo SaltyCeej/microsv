@@ -31,9 +31,6 @@ async function request<T>(
 export const getSPVs = () =>
   request<SPV[]>('/api/spvs')
 
-export const getSPV = (id: string) =>
-  request<SPV>(`/api/spvs/${id}`)
-
 export const createSPV = (input: CreateSPVInput) =>
   request<SPV>('/api/spvs', { method: 'POST', body: JSON.stringify(input) })
 

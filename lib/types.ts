@@ -26,7 +26,6 @@ export interface SPV {
   lead_name: string
   lead_entity: string
   created_at: string
-  lps?: LP[]
   lp_count?: number
   wired_total?: number
 }
