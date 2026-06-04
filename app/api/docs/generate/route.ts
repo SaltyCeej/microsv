@@ -12,6 +12,10 @@ export async function POST(request: NextRequest) {
   if (!body.spv_id || !body.lp_id || !body.doc_type) {
     return Response.json({ error: 'spv_id, lp_id, and doc_type are required' }, { status: 400 })
   }
+  const VALID_DOC_TYPES: GenerateDocInput['doc_type'][] = ['subscription', 'sideletter', 'wire']
+  if (!VALID_DOC_TYPES.includes(body.doc_type)) {
+    return Response.json({ error: 'doc_type must be subscription, sideletter, or wire' }, { status: 400 })
+  }
 
   // Fetch SPV (RLS ensures ownership)
   const { data: spv } = await supabase
@@ -24,7 +28,15 @@ export async function POST(request: NextRequest) {
   if (!lp) return Response.json({ error: 'LP not found' }, { status: 404 })
 
   // Generate document text
-  const content = generateDocument(body.doc_type, spv, lp)
+  const bank = {
+    bankName: process.env.SPV_BANK_NAME,
+    bankAddress: process.env.SPV_BANK_ADDRESS,
+    accountNumber: process.env.SPV_BANK_ACCOUNT_NUMBER,
+    routingNumber: process.env.SPV_BANK_ROUTING_NUMBER,
+    swift: process.env.SPV_BANK_SWIFT,
+    leadEmail: process.env.RESEND_FROM_EMAIL,
+  }
+  const content = generateDocument(body.doc_type, spv, lp, bank)
   const storagePath = `${user.id}/${body.spv_id}/${body.lp_id}/${body.doc_type}.txt`
 
   // Upload to Supabase Storage using service client (bypasses RLS for storage)

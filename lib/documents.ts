@@ -1,5 +1,14 @@
 import type { SPV, LP, DocType } from './types'
 
+interface BankConfig {
+  bankName?: string
+  bankAddress?: string
+  accountNumber?: string
+  routingNumber?: string
+  swift?: string
+  leadEmail?: string
+}
+
 export function genSubscription(spv: SPV, lp: LP): string {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   const shares = spv.price_per_share > 0 ? Math.floor(lp.amount / spv.price_per_share) : 0
@@ -163,10 +172,13 @@ ${lp.email}
 Date: _____________________________`
 }
 
-export function genWire(spv: SPV, lp: LP): string {
+export function genWire(spv: SPV, lp: LP, bank: BankConfig = {}): string {
   // Parse YYYY-MM-DD without timezone conversion to avoid off-by-one day in non-UTC zones
   const [y, m, d] = spv.close_date.split('-').map(Number)
   const closeDate = new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  const contactLine = bank.leadEmail
+    ? `notify ${spv.lead_name} at ${bank.leadEmail}`
+    : `notify ${spv.lead_name}`
   return `WIRE INSTRUCTIONS — ${spv.name.toUpperCase()}
 
 Investor:          ${lp.name}
@@ -179,11 +191,11 @@ Close Date:        ${closeDate}
 WIRE TRANSFER DETAILS
 ──────────────────────────────────────────────────
 Beneficiary Name:     ${spv.lead_entity}
-Bank Name:            [INSERT BANK NAME]
-Bank Address:         [INSERT BANK ADDRESS]
-Account Number:       [INSERT ACCOUNT NUMBER]
-Routing Number (ABA): [INSERT ROUTING NUMBER]
-SWIFT (international):[INSERT SWIFT IF APPLICABLE]
+Bank Name:            ${bank.bankName ?? '[INSERT BANK NAME]'}
+Bank Address:         ${bank.bankAddress ?? '[INSERT BANK ADDRESS]'}
+Account Number:       ${bank.accountNumber ?? '[INSERT ACCOUNT NUMBER]'}
+Routing Number (ABA): ${bank.routingNumber ?? '[INSERT ROUTING NUMBER]'}
+SWIFT (international):${bank.swift ?? '[INSERT SWIFT IF APPLICABLE]'}
 Reference:            ${spv.name} / ${lp.name}
 ──────────────────────────────────────────────────
 
@@ -191,7 +203,7 @@ INSTRUCTIONS
 
 Please wire funds no later than two (2) business days prior to the scheduled closing date.
 
-After sending the wire, notify ${spv.lead_name} at [your contact email] with:
+After sending the wire, ${contactLine} with:
   1. Wire confirmation number
   2. Amount sent
   3. Date of wire
@@ -201,9 +213,9 @@ This memo is for informational purposes only and does not constitute a subscript
 NOTE: This is a confidential communication. Do not forward without authorization.`
 }
 
-export function generateDocument(type: DocType, spv: SPV, lp: LP): string {
+export function generateDocument(type: DocType, spv: SPV, lp: LP, bank?: BankConfig): string {
   if (type === 'subscription') return genSubscription(spv, lp)
   if (type === 'sideletter') return genSideLetter(spv, lp)
-  if (type === 'wire') return genWire(spv, lp)
+  if (type === 'wire') return genWire(spv, lp, bank)
   throw new Error(`Unknown document type: ${type}`)
 }

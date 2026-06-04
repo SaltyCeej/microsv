@@ -12,7 +12,7 @@ export async function GET(
 
   const { data, error } = await supabase
     .from('spvs')
-    .select('*, lps(*)')
+    .select('*')
     .eq('id', id)
     .eq('user_id', user.id)
     .single()

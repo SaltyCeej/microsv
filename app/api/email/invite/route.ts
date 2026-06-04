@@ -27,7 +27,15 @@ export async function POST(request: NextRequest) {
     .from('spvs').select('*').eq('id', lp.spv_id).eq('user_id', user.id).single()
   if (!spv) return Response.json({ error: 'SPV not found' }, { status: 404 })
 
-  const wireText = genWire(spv, lp)
+  const bank = {
+    bankName: process.env.SPV_BANK_NAME,
+    bankAddress: process.env.SPV_BANK_ADDRESS,
+    accountNumber: process.env.SPV_BANK_ACCOUNT_NUMBER,
+    routingNumber: process.env.SPV_BANK_ROUTING_NUMBER,
+    swift: process.env.SPV_BANK_SWIFT,
+    leadEmail: process.env.RESEND_FROM_EMAIL,
+  }
+  const wireText = genWire(spv, lp, bank)
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
 
   const htmlBody = `
