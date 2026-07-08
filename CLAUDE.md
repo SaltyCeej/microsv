@@ -23,7 +23,15 @@
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key — safe for the browser |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key — **server-only, never exposed to browser** |
 | `RESEND_API_KEY` | Resend API key for transactional email |
+| `RESEND_FROM_EMAIL` | Verified Resend sender address. Falls back to Resend test domain if unset (dev only). |
 | `NEXT_PUBLIC_APP_URL` | Full origin URL (e.g. `https://microsv.vercel.app`). Used for auth redirect URLs. |
+| `SPV_BANK_NAME` | Bank name for wire instructions — **server-only** |
+| `SPV_BANK_ADDRESS` | Bank address for wire instructions — **server-only** |
+| `SPV_BANK_ACCOUNT_NUMBER` | SPV bank account number — **server-only** |
+| `SPV_BANK_ROUTING_NUMBER` | ABA routing number — **server-only** |
+| `SPV_BANK_SWIFT` | SWIFT code for international wires — **server-only** |
+
+If a bank variable is unset, generated wire documents fall back to `[INSERT ...]` placeholders. The in-app DocModal preview always shows placeholders (drafts only); real bank details are injected only in server-generated documents and invite emails.
 
 ---
 
