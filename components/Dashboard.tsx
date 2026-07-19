@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SPV, SPVStatus } from '@/lib/types'
+import type { SPVStatus } from '@/lib/types'
 import { getSPVs, createSPV, deleteSPV, updateSPV } from '@/lib/api'
 import { CreateModal } from './modals/CreateModal'
 import { SPVDetail } from './SPVDetail'
